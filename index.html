@@ -3,528 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <title>My 4chan Viewer</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-    :root {
-        --bg: #050509;
-        --bg2: #101018;
-        --bg3: #181824;
-        --accent: #4fd1c5;
-        --accent-soft: rgba(79,209,197,0.15);
-        --text: #f5f5ff;
-        --muted: #9ca3af;
-        --danger: #f97373;
-    }
-    * { box-sizing: border-box; }
-    body {
-        margin: 0;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: radial-gradient(circle at top, #1f2933 0, #050509 55%);
-        color: var(--text);
-    }
-    header {
-        padding: 12px 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: linear-gradient(90deg, #111827, #020617);
-        position: sticky;
-        top: 0;
-        z-index: 10;
-    }
-    header h1 {
-        font-size: 18px;
-        margin: 0;
-    }
-    header span {
-        font-size: 11px;
-        color: var(--muted);
-    }
-    #layout {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 8px;
-    }
-    @media (min-width: 900px) {
-        #layout {
-            grid-template-columns: 0.9fr 1.1fr;
-        }
-    }
-    .panel {
-        background: rgba(15,23,42,0.9);
-        backdrop-filter: blur(12px);
-        border-radius: 14px;
-        margin: 8px;
-        padding: 10px;
-        border: 1px solid rgba(148,163,184,0.18);
-        box-shadow: 0 18px 40px rgba(0,0,0,0.45);
-    }
-    .panel h2 {
-        font-size: 14px;
-        margin: 0 0 8px 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-    }
-    .pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 2px 8px;
-        border-radius: 999px;
-        background: rgba(15,118,110,0.18);
-        color: var(--accent);
-        font-size: 10px;
-    }
-    .list {
-        max-height: 45vh;
-        overflow-y: auto;
-        padding-right: 4px;
-    }
-    .item {
-        padding: 8px 10px;
-        margin-bottom: 6px;
-        border-radius: 10px;
-        background: rgba(15,23,42,0.9);
-        border: 1px solid transparent;
-        cursor: pointer;
-        transition: background 0.15s, border-color 0.15s, transform 0.08s;
-        font-size: 13px;
-    }
-    .item:hover {
-        background: rgba(30,64,175,0.35);
-        border-color: rgba(129,140,248,0.7);
-        transform: translateY(-1px);
-    }
-    .item.active {
-        border-color: var(--accent);
-        background: var(--accent-soft);
-    }
-    .item-title {
-        font-weight: 500;
-        margin-bottom: 2px;
-    }
-    .item-meta {
-        font-size: 11px;
-        color: var(--muted);
-        display: flex;
-        justify-content: space-between;
-        gap: 6px;
-    }
-    .chip {
-        padding: 1px 6px;
-        border-radius: 999px;
-        background: rgba(15,23,42,0.9);
-        border: 1px solid rgba(148,163,184,0.4);
-        font-size: 10px;
-        color: var(--muted);
-    }
-    .chip.hot {
-        border-color: rgba(248,113,113,0.9);
-        color: #fecaca;
-    }
-    .chip.fav {
-        border-color: rgba(250,204,21,0.9);
-        color: #facc15;
-    }
-    .toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 8px;
-        align-items: center;
-    }
-    .toolbar input[type="search"] {
-        flex: 1;
-        min-width: 0;
-        padding: 6px 8px;
-        border-radius: 999px;
-        border: 1px solid rgba(148,163,184,0.6);
-        background: rgba(15,23,42,0.9);
-        color: var(--text);
-        font-size: 12px;
-    }
-    .toolbar input::placeholder {
-        color: rgba(148,163,184,0.7);
-    }
-    .toggle {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 11px;
-        padding: 4px 8px;
-        border-radius: 999px;
-        border: 1px solid rgba(148,163,184,0.6);
-        background: rgba(15,23,42,0.9);
-        cursor: pointer;
-    }
-    .toggle input {
-        accent-color: var(--accent);
-    }
-    #posts {
-        max-height: 70vh;
-        overflow-y: auto;
-        padding-right: 4px;
-    }
-    .post {
-        margin-bottom: 14px;
-        padding-bottom: 10px;
-        border-bottom: 1px dashed rgba(55,65,81,0.7);
-        font-size: 13px;
-    }
-    .post-header {
-        display: flex;
-        justify-content: space-between;
-        font-size: 11px;
-        color: var(--muted);
-        margin-bottom: 4px;
-    }
-    .post-body {
-        word-wrap: break-word;
-    }
-    .post-body a { color: var(--accent); }
-    img.media {
-        max-width: 100%;
-        border-radius: 10px;
-        margin-top: 6px;
-        border: 1px solid rgba(148,163,184,0.5);
-    }
-    video.media {
-        max-width: 100%;
-        border-radius: 10px;
-        margin-top: 6px;
-        border: 1px solid rgba(148,163,184,0.5);
-    }
-    .badge-nsfw {
-        font-size: 10px;
-        padding: 1px 6px;
-        border-radius: 999px;
-        background: rgba(220,38,38,0.2);
-        color: #fecaca;
-        border: 1px solid rgba(248,113,113,0.8);
-        margin-left: 4px;
-    }
-    .status {
-        font-size: 11px;
-        color: var(--muted);
-        text-align: right;
-        margin-top: 4px;
-    }
+    body { font-family: Arial; background:#111; color:#eee; margin:0; padding:20px; }
+    a { color:#6cf; }
+    .thread, .post { border:1px solid #333; padding:10px; margin:10px 0; border-radius:6px; }
+    img, video { max-width:100%; border-radius:6px; margin-top:10px; }
+    button { padding:10px 15px; margin:5px; background:#333; color:#fff; border:1px solid #555; border-radius:4px; }
 </style>
 </head>
 <body>
 
-<header>
-    <div>
-        <h1>My 4chan Viewer</h1>
-        <span>Live boards · threads · media · mobile‑first</span>
-    </div>
-    <div class="pill">
-        <span id="status-pill">Idle</span>
-    </div>
-</header>
+<h1>4chan Viewer</h1>
 
-<div id="layout">
-    <div class="panel">
-        <h2>
-            Boards & Threads
-            <span class="pill">Browse</span>
-        </h2>
-
-        <div class="toolbar">
-            <input id="searchThreads" type="search" placeholder="Search thread titles…">
-            <label class="toggle">
-                <input id="toggleNSFW" type="checkbox" checked>
-                <span>Show NSFW</span>
-            </label>
-            <label class="toggle">
-                <input id="toggleFavs" type="checkbox">
-                <span>Favorites only</span>
-            </label>
-        </div>
-
-        <div class="list" id="boards"></div>
-        <div class="list" id="threads"></div>
-    </div>
-
-    <div class="panel">
-        <h2>
-            Thread
-            <span class="pill" id="autoRefreshLabel">Auto‑refresh: off</span>
-        </h2>
-
-        <div class="toolbar">
-            <label class="toggle">
-                <input id="toggleAutoRefresh" type="checkbox">
-                <span>Live updates</span>
-            </label>
-            <label class="toggle">
-                <input id="filterImages" type="checkbox">
-                <span>Images only</span>
-            </label>
-            <label class="toggle">
-                <input id="filterWebm" type="checkbox">
-                <span>WebM / MP4 only</span>
-            </label>
-        </div>
-
-        <div id="posts"></div>
-        <div class="status" id="threadStatus"></div>
-    </div>
-</div>
+<div id="boards"></div>
+<div id="catalog"></div>
+<div id="thread"></div>
 
 <script>
-let state = {
-    boards: [],
-    threads: [],
-    filteredThreads: [],
-    currentBoard: null,
-    currentThread: null,
-    autoRefreshTimer: null,
-    favorites: new Set(JSON.parse(localStorage.getItem("favThreads") || "[]")),
-};
+const WORKER = "https://square-disk-e23d.jonaskuusela393.workers.dev/?url=";
 
-const statusPill = document.getElementById("status-pill");
-const boardsEl = document.getElementById("boards");
-const threadsEl = document.getElementById("threads");
-const postsEl = document.getElementById("posts");
-const threadStatusEl = document.getElementById("threadStatus");
-
-const searchThreadsInput = document.getElementById("searchThreads");
-const toggleNSFW = document.getElementById("toggleNSFW");
-const toggleFavs = document.getElementById("toggleFavs");
-const toggleAutoRefresh = document.getElementById("toggleAutoRefresh");
-const autoRefreshLabel = document.getElementById("autoRefreshLabel");
-const filterImages = document.getElementById("filterImages");
-const filterWebm = document.getElementById("filterWebm");
-
-function setStatus(text) {
-    statusPill.textContent = text;
-}
-
-function saveFavorites() {
-    localStorage.setItem("favThreads", JSON.stringify(Array.from(state.favorites)));
-}
-
-function isNSFWBoard(board) {
-    // 4chan marks NSFW boards with "ws_board": 0, but we’ll just use a simple list
-    const sfw = ["g", "v", "vg", "vp", "vr", "wsg", "wg", "w", "c", "cm", "n", "o", "p", "ck", "ic", "wg", "sci", "his", "int", "out", "biz", "lit", "adv", "lgbt", "3", "gd", "mu", "fa", "tg", "sp", "tv", "fit", "x", "trv", "po", "ck", "ic", "wg", "sci", "his", "int", "out", "biz", "lit", "adv", "lgbt", "3", "gd", "mu", "fa", "tg", "sp", "tv", "fit", "x", "trv", "po"];
-    return !sfw.includes(board);
-}
-
+// -------------------------
+// LOAD BOARDS
+// -------------------------
 async function loadBoards() {
-    setStatus("Loading boards…");
-    const res = await fetch("https://a.4cdn.org/boards.json");
+    const res = await fetch(WORKER + "https://a.4cdn.org/boards.json");
     const data = await res.json();
-    state.boards = data.boards;
-    renderBoards();
-    setStatus("Boards loaded");
-}
 
-function renderBoards() {
-    boardsEl.innerHTML = "";
-    state.boards.forEach(b => {
-        const div = document.createElement("div");
-        div.className = "item" + (state.currentBoard === b.board ? " active" : "");
-        const nsfw = isNSFWBoard(b.board);
-        div.innerHTML = `
-            <div class="item-title">/${b.board}/ - ${b.title}${nsfw ? '<span class="badge-nsfw">NSFW</span>' : ""}</div>
-            <div class="item-meta">
-                <span>${b.ws_board === 1 ? "SFW" : "NSFW"}</span>
-                <span class="chip">${b.meta_description || ""}</span>
-            </div>
-        `;
-        div.onclick = () => {
-            state.currentBoard = b.board;
-            state.currentThread = null;
-            clearAutoRefresh();
-            renderBoards();
-            loadCatalog(b.board);
-        };
-        if (!toggleNSFW.checked && isNSFWBoard(b.board)) {
-            return; // hide NSFW if disabled
-        }
-        boardsEl.appendChild(div);
+    let html = "<h2>Boards</h2>";
+    data.boards.forEach(b => {
+        html += `<button onclick="loadCatalog('${b.board}')">/${b.board}/</button>`;
     });
+
+    document.getElementById("boards").innerHTML = html;
 }
 
+// -------------------------
+// LOAD CATALOG
+// -------------------------
 async function loadCatalog(board) {
-    setStatus(`Loading /${board}/ catalog…`);
-    const res = await fetch(`https://a.4cdn.org/${board}/catalog.json`);
+    const res = await fetch(WORKER + `https://a.4cdn.org/${board}/catalog.json`);
     const data = await res.json();
-    const threads = [];
+
+    let html = `<h2>/${board}/ Catalog</h2>`;
+    html += `<button onclick="document.getElementById('catalog').innerHTML=''">Back</button>`;
+
     data.forEach(page => {
-        page.threads.forEach(t => threads.push(t));
+        page.threads.forEach(t => {
+            html += `
+                <div class="thread">
+                    <h3 onclick="loadThread('${board}', ${t.no})">${t.sub || "(no subject)"}</h3>
+                    <p>${t.com || ""}</p>
+                </div>
+            `;
+        });
     });
-    state.threads = threads;
-    applyThreadFilters();
-    setStatus(`Loaded /${board}/ catalog`);
+
+    document.getElementById("catalog").innerHTML = html;
 }
 
-function applyThreadFilters() {
-    const q = searchThreadsInput.value.toLowerCase();
-    const favOnly = toggleFavs.checked;
-    state.filteredThreads = state.threads.filter(t => {
-        const title = (t.sub || t.com || "").toLowerCase();
-        const id = `${state.currentBoard}:${t.no}`;
-        if (q && !title.includes(q)) return false;
-        if (favOnly && !state.favorites.has(id)) return false;
-        return true;
-    });
-    renderThreads();
-}
-
-function renderThreads() {
-    threadsEl.innerHTML = "";
-    state.filteredThreads.forEach(t => {
-        const id = `${state.currentBoard}:${t.no}`;
-        const isFav = state.favorites.has(id);
-        const replies = t.replies || 0;
-        const images = t.images || 0;
-        const hot = replies > 150 || images > 80;
-        const title = t.sub || stripHtml(t.com || "No title");
-        const nsfw = isNSFWBoard(state.currentBoard);
-
-        const div = document.createElement("div");
-        div.className = "item" + (state.currentThread === t.no ? " active" : "");
-        div.innerHTML = `
-            <div class="item-title">
-                ${title}
-                ${nsfw ? '<span class="badge-nsfw">NSFW</span>' : ""}
-            </div>
-            <div class="item-meta">
-                <span>#${t.no}</span>
-                <span class="chip ${hot ? "hot" : ""}">${replies} replies · ${images} imgs</span>
-                <span class="chip ${isFav ? "fav" : ""}">${isFav ? "★ Fav" : "☆ Fav"}</span>
-            </div>
-        `;
-        div.onclick = (e) => {
-            // toggle favorite if clicking on chip
-            if (e.target.classList.contains("chip")) {
-                if (isFav) state.favorites.delete(id);
-                else state.favorites.add(id);
-                saveFavorites();
-                applyThreadFilters();
-                return;
-            }
-            state.currentThread = t.no;
-            renderThreads();
-            loadThread(state.currentBoard, t.no);
-        };
-        threadsEl.appendChild(div);
-    });
-}
-
-function stripHtml(html) {
-    const tmp = document.createElement("div");
-    tmp.innerHTML = html;
-    return tmp.textContent || tmp.innerText || "";
-}
-
-async function loadThread(board, threadId) {
-    setStatus(`Loading /${board}/ thread ${threadId}…`);
-    const res = await fetch(`https://a.4cdn.org/${board}/thread/${threadId}.json`);
-    if (!res.ok) {
-        postsEl.innerHTML = `<div class="post">Thread not found or archived.</div>`;
-        threadStatusEl.textContent = "Thread unavailable.";
-        setStatus("Error loading thread");
-        clearAutoRefresh();
-        return;
-    }
+// -------------------------
+// LOAD THREAD
+// -------------------------
+async function loadThread(board, id) {
+    const res = await fetch(WORKER + `https://a.4cdn.org/${board}/thread/${id}.json`);
     const data = await res.json();
-    renderPosts(board, data.posts);
-    threadStatusEl.textContent = `/${board}/ · Thread #${threadId} · ${data.posts.length} posts`;
-    setStatus("Thread loaded");
-    setupAutoRefresh();
-}
 
-function renderPosts(board, posts) {
-    postsEl.innerHTML = "";
-    const imagesOnly = filterImages.checked;
-    const webmOnly = filterWebm.checked;
+    let html = `<h2>Thread ${id}</h2>`;
+    html += `<button onclick="document.getElementById('thread').innerHTML=''">Back</button>`;
 
-    posts.forEach(p => {
-        const hasMedia = !!p.tim;
-        let isImage = false;
-        let isWebm = false;
-        let mediaUrl = null;
+    data.posts.forEach(p => {
+        html += `<div class="post">`;
 
-        if (hasMedia) {
-            mediaUrl = `https://i.4cdn.org/${board}/${p.tim}${p.ext}`;
-            if (p.ext === ".webm" || p.ext === ".mp4") isWebm = true;
-            else isImage = true;
-        }
+        if (p.com) html += `<p>${p.com}</p>`;
 
-        if (imagesOnly && !isImage) return;
-        if (webmOnly && !isWebm) return;
-
-        const div = document.createElement("div");
-        div.className = "post";
-
-        const time = p.now || "";
-        const name = p.name || "Anon";
-        const no = p.no;
-
-        div.innerHTML = `
-            <div class="post-header">
-                <span>${name} · #${no}</span>
-                <span>${time}</span>
-            </div>
-            <div class="post-body">${p.com || ""}</div>
-        `;
-
-        if (hasMedia) {
-            if (isWebm) {
-                const v = document.createElement("video");
-                v.className = "media";
-                v.src = mediaUrl;
-                v.controls = true;
-                v.loop = true;
-                div.appendChild(v);
+        if (p.tim && p.ext) {
+            const media = `https://i.4cdn.org/${board}/${p.tim}${p.ext}`;
+            if (p.ext === ".webm" || p.ext === ".mp4") {
+                html += `<video controls src="${media}"></video>`;
             } else {
-                const img = document.createElement("img");
-                img.className = "media";
-                img.src = mediaUrl;
-                div.appendChild(img);
+                html += `<img src="${media}">`;
             }
         }
 
-        postsEl.appendChild(div);
+        html += `</div>`;
     });
+
+    document.getElementById("thread").innerHTML = html;
 }
 
-function clearAutoRefresh() {
-    if (state.autoRefreshTimer) {
-        clearInterval(state.autoRefreshTimer);
-        state.autoRefreshTimer = null;
-    }
-    autoRefreshLabel.textContent = "Auto‑refresh: off";
-}
-
-function setupAutoRefresh() {
-    clearAutoRefresh();
-    if (!toggleAutoRefresh.checked || !state.currentBoard || !state.currentThread) return;
-    autoRefreshLabel.textContent = "Auto‑refresh: on";
-    state.autoRefreshTimer = setInterval(() => {
-        loadThread(state.currentBoard, state.currentThread);
-    }, 15000); // 15s
-}
-
-// events
-searchThreadsInput.addEventListener("input", applyThreadFilters);
-toggleNSFW.addEventListener("change", () => {
-    renderBoards();
-    applyThreadFilters();
-});
-toggleFavs.addEventListener("change", applyThreadFilters);
-toggleAutoRefresh.addEventListener("change", setupAutoRefresh);
-filterImages.addEventListener("change", () => renderPosts(state.currentBoard, [])); // force reload via thread
-filterWebm.addEventListener("change", () => renderPosts(state.currentBoard, []));   // we’ll reload on next thread load
-
-// initial
+// Start
 loadBoards();
 </script>
 
